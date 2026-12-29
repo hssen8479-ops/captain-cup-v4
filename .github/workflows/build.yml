@@ -1,0 +1,25 @@
+name: Build Sonic ROM
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check environment
+        run: |
+          mkdir -p out
+          echo "Environment OK" > out/build_log.txt
+          ls -la
+
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic-build-log
+          path: out/build_log.txt
