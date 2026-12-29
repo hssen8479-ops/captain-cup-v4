@@ -12,14 +12,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check environment
+      - name: Build ROM with SGDK
+        run: |
+          mkdir -p src out
+          cp main.c src/main.c
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            -w /src \
+            stephane-d/sgdk:latest \
+            make -f /opt/sgdk/makefile.gen
+
+      - name: Collect ROM
         run: |
           mkdir -p out
-          echo "Environment OK" > out/build_log.txt
-          ls -la
+          if [ -f out/rom.bin ]; then
+            echo "Found out/rom.bin"
+          elif [ -f rom.bin ]; then
+            cp rom.bin out/rom.bin
+          fi
+          ls -la out
 
-      - name: Upload log artifact
+      - name: Upload ROM Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sonic-build-log
-          path: out/build_log.txt
+          name: sonic-supermd-rom
+          path: out/rom.bin
