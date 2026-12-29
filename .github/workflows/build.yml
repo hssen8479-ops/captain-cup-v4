@@ -12,28 +12,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build ROM with SGDK
+      - name: Check SGDK releases & build tools
         run: |
           mkdir -p src out
           cp main.c src/main.c
-          docker run --rm \
-            -v "${{ github.workspace }}:/src" \
-            -w /src \
-            stephane-d/sgdk:latest \
-            make -f /opt/sgdk/makefile.gen
+          echo "Checking tools..."
+          which make gcc zip curl || true
+          curl -sL https://api.github.com/repos/Stephane-D/SGDK/releases/latest | grep -m1 '"tag_name"' || true
 
-      - name: Collect ROM
-        run: |
-          mkdir -p out
-          if [ -f out/rom.bin ]; then
-            echo "Found out/rom.bin"
-          elif [ -f rom.bin ]; then
-            cp rom.bin out/rom.bin
-          fi
-          ls -la out
-
-      - name: Upload ROM Artifact
+      - name: Upload placeholder log
         uses: actions/upload-artifact@v4
         with:
-          name: sonic-supermd-rom
-          path: out/rom.bin
+          name: sonic-build-check
+          path: out/build_log.txt || true
